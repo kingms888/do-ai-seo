@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>AI 日报系统 · 每日聚合 · SEO 优化版</title>
+    <meta name="description" content="AI Daily 日报系统 — 每日精选 AI 资讯、Github trending、Hacker News 热门，一键聚合阅读。">
+    <meta name="keywords" content="AI daily, AI 日报, AI news aggregator, Github trending, Hacker News daily, 人工智能日报">
+    <meta name="author" content="AI Daily Lab">
+    <meta property="og:title" content="AI 日报系统 · 智能聚合">
+    <meta property="og:description" content="追踪 AI 前沿动态，聚合 Github trending 与 Hacker News 每日热帖。">
+    <meta property="og:type" content="website">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.example-ai-daily.com/">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f6f9fc;
+            color: #1a2b3c;
+            line-height: 1.5;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            padding: 1.8rem 1.5rem;
+            flex: 1;
+        }
+
+        /* 语义化标题 */
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #0b2b44, #1d5b8e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.25rem;
+        }
+
+        .subhead {
+            font-size: 1rem;
+            color: #3c5a73;
+            border-left: 4px solid #1d7ab3;
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+        }
+
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem 1.5rem;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            color: #2c4b66;
+            background: #eef4fa;
+            padding: 0.75rem 1.2rem;
+            border-radius: 60px;
+            align-items: center;
+        }
+
+        .meta-grid span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge {
+            background: #1d7ab3;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* 核心工具卡片 */
+        .tool-card {
+            background: #ffffff;
+            border: 1px solid #e2edf5;
+            border-radius: 28px;
+            padding: 1.8rem 1.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 12px rgba(0, 20, 40, 0.02);
+        }
+
+        .tool-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tool-header h2 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            color: #0b2b44;
+        }
+
+        .refresh-area {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        .btn {
+            background: #eaf1f9;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1a3d5c;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: #1d7ab3;
+            color: white;
+            box-shadow: 0 2px 6px rgba(29,122,179,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #156392;
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #b6cfdf;
+        }
+
+        .btn-outline:hover {
+            background: #e2edf5;
+        }
+
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-top: 1rem;
+        }
+
+        .feed-item {
+            background: #f8fbfe;
+            padding: 1rem 1.2rem;
+            border-radius: 20px;
+            border-left: 6px solid #1d7ab3;
+            transition: 0.1s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .feed-item h3 {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            color: #0b2b44;
+        }
+
+        .feed-item .source {
+            font-size: 0.8rem;
+            color: #4b6f8c;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            margin-top: 0.4rem;
+        }
+
+        .feed-item .source span {
+            background: #e3edf5;
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #1a4b6e;
+        }
+
+        .feed-empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #4b6f8c;
+            background: #f2f7fc;
+            border-radius: 28px;
+        }
+
+        /* 广告占位 */
+        .ad-placeholder {
+            background: #f2f6fa;
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            margin: 1.8rem 0 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px dashed #b8cfdf;
+            color: #2f577a;
+        }
+
+        .ad-placeholder .ad-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.6;
+        }
+
+        .ad-placeholder .ad-content {
+            font-weight: 500;
+            background: white;
+            padding: 0.2rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+        }
+
+        /* 资源推荐区 (affiliate) */
+        .resource-section {
+            background: #f0f5fb;
+            border-radius: 28px;
+            padding: 1.5rem 1.5rem;
+            margin: 2rem 0 1.8rem;
+        }
+
+        .resource-section h3 {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #0b2b44;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .resource-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .resource-item {
+            background: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            border: 1px solid #d7e2ed;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1a4b6e;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+        }
+
+        .resource-item small {
+            font-weight: 400;
+            opacity: 0.7;
+            margin-left: 6px;
+        }
+
+        /* 隐私声明 */
+        .privacy-note {
+            font-size: 0.8rem;
+            color: #3d627d;
+            background: #eaf2f9;
+            padding: 0.8rem 1.2rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin-top: 1rem;
+            border: 1px solid #d0e0ed;
+        }
+
+        .footer-links {
+            margin-top: 2rem;
+            border-top: 1px solid #dce8f0;
+            padding-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .footer-links small {
+            color: #3d627d;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 600px) {
+            body { padding: 0.5rem; }
+            .container { padding: 1.2rem 1rem; }
+            h1 { font-size: 1.8rem; }
+            .meta-grid { border-radius: 40px; padding: 0.6rem 1rem; flex-wrap: wrap; }
+            .tool-card { padding: 1.2rem 1rem; }
+            .btn { padding: 0.4rem 1rem; font-size: 0.85rem; }
+            .feed-item { padding: 0.8rem 1rem; }
+            .resource-item { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📡 AI 日报系统</h1>
+            <div class="subhead">Github trending · Hacker News · 每日 AI 聚合</div>
+            <div class="meta-grid">
+                <span>🗓️ <span id="currentDate"></span></span>
+                <span>📌 <span id="itemCount">0</span> 条今日热帖</span>
+                <span class="badge">SEO 优化版</span>
+                <span>⚡ 实时聚合</span>
+            </div>
+        </header>
+
+        <!-- 核心工具卡片 -->
+        <section class="tool-card" aria-label="AI 日报聚合工具">
+            <div class="tool-header">
+                <h2>🔥 今日 AI 速览</h2>
+                <div class="refresh-area">
+                    <button class="btn btn-outline" id="refreshBtn" aria-label="刷新日报">⟳ 刷新</button>
+                    <span style="font-size:0.8rem; color:#3c6a8a;">自动更新</span>
+                </div>
+            </div>
+
+            <!-- 日报 feed 容器 -->
+            <div id="feedContainer" class="feed-container">
+                <!-- 动态渲染由 JS 填充 -->
+                <div class="feed-empty">⏳ 正在加载最新 AI 日报 ...</div>
+            </div>
+        </section>
+
+        <!-- 广告占位 -->
+        <div class="ad-placeholder" aria-label="广告占位">
+            <span class="ad-label">📢 赞助</span>
+            <span class="ad-content">AI 日报 · 推荐工具</span>
+            <span style="font-size:0.8rem; opacity:0.7;">智能聚合 · 限时体验</span>
+        </div>
+
+        <!-- 资源/联盟营销区 -->
+        <section class="resource-section" aria-label="推荐资源">
+            <h3>📚 推荐资源 &  affiliate</h3>
+            <div class="resource-grid">
+                <div class="resource-item">🤖 AI 日报 Pro <small>进阶版</small></div>
+                <div class="resource-item">📈 Github 趋势 <small>每日热榜</small></div>
+                <div class="resource-item">🧠 Hacker News <small>技术热帖</small></div>
+                <div class="resource-item">⚡ 聚合 API <small>开发者</small></div>
+            </div>
+            <div style="margin-top: 0.8rem; font-size:0.8rem; color:#3d627d;">* 部分链接为推荐/联盟资源</div>
+        </section>
+
+        <!-- 隐私声明 + 事件上报 -->
+        <div class="privacy-note" id="privacyNote">
+            🔒 事件可能被匿名统计以改进产品。使用即同意。
+        </div>
+
+        <div class="footer-links">
+            <small>© AI Daily · 语义SEO</small>
+            <small>关键词: AI daily, AI 日报, AI news aggregator, Github trending, Hacker News daily</small>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- 工具函数 ----------
+            function getCurrentDate() {
+                const d = new Date();
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}-${m}-${day}`;
+            }
+
+            // ---------- 模拟数据生成 (纯前端演示，无版权抓取) ----------
+            function generateDailyFeed() {
+                const now = new Date();
+                const hour = now.getHours();
+                // 模拟不同时段内容略有变化
+                const seed = now.getDate() + now.getMonth() + now.getFullYear() + hour;
+
+                const sources = ['Github Trending', 'Hacker News', 'AI 资讯', 'ArXiv', 'TechCrunch'];
+                const prefixes = [
+                    'Llama-4 架构更新', 'GPT-5 推理优化', 'AI 编程助手', '多模态突破',
+                    '开源 LLM 排行榜', 'Diffusion 加速', 'Agent 框架', 'AI 硬件',
+                    'NeurIPS 论文', 'Hacker News 热帖', 'Github 星标', '日报精选'
+                ];
+                const actions = [
+                    '引发社区热议', '突破性能记录', '发布新版本', '获得 10k+ star',
+                    '开源实现', '论文解读', 'Demo 上线', '行业报告'
+                ];
+
+                // 生成 5~8 条
+                const count = 5 + (seed % 4); 
+                const feed = [];
+                for (let i = 0; i < count; i++) {
+                    const prefix = prefixes[(seed + i * 3) % prefixes.length];
+                    const action = actions[(seed + i * 7) % actions.length];
+                    const source = sources[(seed + i * 5) % sources.length];
+                    const timeOffset = i * 37 + (seed % 60);
+                    const hours = String(Math.floor(timeOffset / 60) % 24).padStart(2, '0');
+                    const minutes = String(timeOffset % 60).padStart(2, '0');
+                    feed.push({
+                        title: `${prefix} · ${action}`,
+                        source: source,
+                        time: `${hours}:${minutes}`,
+                        tags: ['AI', '日报', source.slice(0, 4)]
+                    });
+                }
+                // 打乱一点顺序，但保留可读性
+                feed.sort(() => (seed % 3 - 1)); 
+                return feed;
+            }
+
+            // ---------- 渲染日报 ----------
+            function renderFeed(feed) {
+                const container = document.getElementById('feedContainer');
+                if (!container) return;
+
+                if (!feed || feed.length === 0) {
+                    container.innerHTML = `<div class="feed-empty">📭 暂无日报条目，点击刷新生成。</div>`;
+                    document.getElementById('itemCount').textContent = '0';
+                    return;
+                }
+
+                let html = '';
+                feed.forEach(item => {
+                    const tagsHtml = (item.tags || []).map(t => `<span>#${t}</span>`).join(' ');
+                    html += `
+                        <div class="feed-item">
+                            <h3>${item.title}</h3>
+                            <div class="source">
+                                <span>📰 ${item.source}</span>
+                                <span>⏱ ${item.time || '刚刚'}</span>
+                                ${tagsHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+                document.getElementById('itemCount').textContent = feed.length;
+            }
+
+            // ---------- 刷新逻辑 (核心工具) ----------
+            function refreshDaily() {
+                // 生成新数据
+                const feed = generateDailyFeed();
+                renderFeed(feed);
+
+                // 上报刷新事件 (匿名)
+                reportEvent('refresh_daily', { 
+                    feedLength: feed.length,
+                    timestamp: Date.now()
+                });
+            }
+
+            // ---------- 事件上报 (仅当配置了端点) ----------
+            window.ORGANISM_METRICS_ENDPOINT = window.ORGANISM_METRICS_ENDPOINT || '';  // 默认空，不发送
+
+            function reportEvent(name, payload) {
+                const endpoint = window.ORGANISM_METRICS_ENDPOINT;
+                if (!endpoint || typeof endpoint !== 'string' || endpoint.trim() === '') {
+                    // 未配置，静默忽略
+                    return;
+                }
+                try {
+                    const body = JSON.stringify({
+                        event: name,
+                        payload: payload || {},
+                        page: window.location.pathname,
+                        timestamp: new Date().toISOString()
+                    });
+                    // 使用 sendBeacon 或 fetch 无阻塞
+                    if (navigator.sendBeacon) {
+                        navigator.sendBeacon(endpoint, body);
+                    } else {
+                        fetch(endpoint, {
+                            method: 'POST',
+                            body: body,
+                            keepalive: true,
+                            headers: { 'Content-Type': 'application/json' }
+                        }).catch(() => {});
+                    }
+                } catch (e) {
+                    // 完全静默
+                }
+            }
+
+            // 暴露到全局，便于其他函数调用
+            window.reportEvent = reportEvent;
+
+            // ---------- 初始化 ----------
+            document.addEventListener('DOMContentLoaded', function() {
+                // 设置日期
+                const dateEl = document.getElementById('currentDate');
+                if (dateEl) dateEl.textContent = getCurrentDate();
+
+                // 初次渲染
+                refreshDaily();
+
+                // 绑定刷新按钮
+                const refreshBtn = document.getElementById('refreshBtn');
+                if (refreshBtn) {
+                    refreshBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        refreshDaily();
+                    });
+                }
+
+                // 额外：页面可见性变化时自动刷新 (可选，提升体验)
+                let lastRefreshMinute = new Date().getMinutes();
+                setInterval(() => {
+                    const nowMin = new Date().getMinutes();
+                    if (nowMin !== lastRefreshMinute && (nowMin % 15 === 0)) {
+                        // 每15分钟自动刷新一次 (不打扰)
+                        lastRefreshMinute = nowMin;
+                        refreshDaily();
+                        reportEvent('auto_refresh', { minute: nowMin });
+                    }
+                }, 60000); // 每分钟检查
+            });
+
+        })();
+    </script>
+</body>
+</html>
